@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharma-Herb | Digital Herbarium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --vintage-paper: #f4eee0;
+            --herb-green: #2d5a27;
+            --deep-forest: #1b3022;
+            --accent-gold: #c5a059;
+            --text-gray: #4a4a4a;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            background-color: var(--vintage-paper);
+            color: var(--text-gray);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* --- Landing Page --- */
+        header {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(rgba(244, 238, 224, 0.8), rgba(244, 238, 224, 0.8)), 
+                        url('https://www.toptal.com/designers/subtlepatterns/patterns/leaf.png');
+            border-bottom: 5px double var(--herb-green);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            color: var(--herb-green);
+            margin-bottom: 0;
+        }
+
+        .subtitle {
+            font-style: italic;
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 20px auto;
+        }
+
+        .scroll-btn {
+            margin-top: 30px;
+            padding: 10px 25px;
+            border: 2px solid var(--herb-green);
+            background: transparent;
+            color: var(--herb-green);
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .scroll-btn:hover {
+            background: var(--herb-green);
+            color: white;
+        }
+
+        /* --- Grid Section --- */
+        .container {
+            max-width: 1000px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .herb-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .herb-card {
+            background: white;
+            padding: 20px;
+            border: 1px solid #ddd;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-radius: 4px;
+        }
+
+        .herb-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            border-color: var(--accent-gold);
+        }
+
+        .herb-card h3 {
+            color: var(--deep-forest);
+            margin: 0;
+        }
+
+        /* --- Detail Modal/Page View --- */
+        #detail-view {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--vintage-paper);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 40px 20px;
+        }
+
+        .detail-content {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.05);
+            border-left: 10px solid var(--herb-green);
+        }
+
+        .close-btn {
+            background: var(--herb-green);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .herb-image-placeholder {
+            width: 100%;
+            height: 300px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-style: italic;
+            border: 1px dashed #ccc;
+        }
+
+        .tax-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .tax-table td {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .section-title {
+            color: var(--herb-green);
+            border-bottom: 1px solid var(--accent-gold);
+            margin-top: 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Pharma-Herb</h1>
+        <p class="subtitle">A Digital Herbarium: Exploring the Taxonomy and Therapeutics of Nature’s Most Potent Botanical Specimens.</p>
+        <button class="scroll-btn" onclick="document.getElementById('catalog').scrollIntoView({behavior: 'smooth'})">Explore Collection</button>
+    </header>
+
+    <div class="container" id="catalog">
+        <h2 style="text-align: center; font-family: 'Playfair Display';">The Botanical Index</h2>
+        <div class="herb-grid" id="herbGrid">
+            </div>
+    </div>
+
+    <div id="detail-view">
+        <div class="detail-content">
+            <button class="close-btn" onclick="closeDetail()">← Back to Index</button>
+            <div id="herb-detail-body"></div>
+        </div>
+    </div>
+
+    <script>
+        // Data Structure
+        const herbs = [
+            {
+                name: "Turmeric",
+                sci: "Curcuma longa L.",
+                taxonomy: { Kingdom: "Plantae", Family: "Zingiberaceae", Genus: "Curcuma", Species: "longa L." },
+                morphology: "Perennial rhizomatous herbaceous plant reaching 0.6–1.2 m tall. Underground rhizomes are thick, highly branched, bright yellow-orange internally.",
+                habitat: "Native to southern India and Southeast Asia; prefers hot, humid climates.",
+                phytochemicals: "Curcuminoids (curcumin 2–5%), volatile oils (α-turmerone), polysaccharides.",
+                therapeutic: "Strong anti-inflammatory, potent antioxidant, hepatoprotective, and neuroprotective.",
+                cautions: "May thin blood; interacts with anticoagulants."
+            },
+            {
+                name: "Ginger",
+                sci: "Zingiber officinale Roscoe",
+                taxonomy: { Kingdom: "Plantae", Family: "Zingiberaceae", Genus: "Zingiber", Species: "officinale" },
+                morphology: "Tender herbaceous perennial 0.5–1.5 m tall. Rhizomes thick, knobby, branched, horizontal.",
+                habitat: "Native to Maritime Southeast Asia; pantropical cultivation.",
+                phytochemicals: "Gingerols (6-gingerol principal), shogaols, zingerone.",
+                therapeutic: "Antiemetic (nausea relief), digestive stimulant, analgesic.",
+                cautions: "High doses may increase bleeding risk."
+            },
+            {
+                name: "Ashwagandha",
+                sci: "Withania somnifera (L.) Dunal",
+                taxonomy: { Kingdom: "Plantae", Family: "Solanaceae", Genus: "Withania", Species: "somnifera" },
+                morphology: "Shrubby perennial 0.5–1.5 m; roots tuberous; leaves ovate; berries orange-red.",
+                habitat: "India, Africa, Middle East; dry regions.",
+                phytochemicals: "Withanolides (withaferin A), alkaloids.",
+                therapeutic: "Adaptogenic (cortisol reduction); anxiolytic; testosterone support.",
+                cautions: "Thyroid interactions."
+            }
+            // Add more here following the same structure...
+        ];
+
+        const grid = document.getElementById('herbGrid');
+
+        // Initialize Grid
+        herbs.forEach((herb, index) => {
+            const card = document.createElement('div');
+            card.className = 'herb-card';
+            card.innerHTML = `<h3>${herb.name}</h3><p><i>${herb.sci}</i></p>`;
+            card.onclick = () => showDetail(index);
+            grid.appendChild(card);
+        });
+
+        function showDetail(index) {
+            const herb = herbs[index];
+            const detailBody = document.getElementById('herb-detail-body');
+            
+            detailBody.innerHTML = `
+                <div class="herb-image-placeholder">Illustration of ${herb.name}</div>
+                <h1 style="margin-bottom:0">${herb.name}</h1>
+                <p style="font-size:1.4rem; color:var(--accent-gold)"><i>${herb.sci}</i></p>
+                
+                <h3 class="section-title">Taxonomy</h3>
+                <table class="tax-table">
+                    ${Object.entries(herb.taxonomy).map(([key, val]) => `<tr><td><b>${key}</b></td><td>${val}</td></tr>`).join('')}
+                </table>
+
+                <h3 class="section-title">Botanical Description</h3>
+                <p>${herb.morphology}</p>
+
+                <h3 class="section-title">Habitat & Distribution</h3>
+                <p>${herb.habitat}</p>
+
+                <h3 class="section-title">Major Phytochemicals</h3>
+                <p>${herb.phytochemicals}</p>
+
+                <h3 class="section-title">Therapeutic Effects</h3>
+                <p>${herb.therapeutic}</p>
+
+                <h3 class="section-title">Cautions</h3>
+                <p><i>${herb.cautions}</i></p>
+            `;
+            document.getElementById('detail-view').style.display = 'block';
+            document.body.style.overflow = 'hidden'; // Stop background scroll
+        }
+
+        function closeDetail() {
+            document.getElementById('detail-view').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+    </script>
+</body>
+</html>
